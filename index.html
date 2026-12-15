@@ -99,6 +99,7 @@ nav .links a{text-decoration:none}
 /* color visualizer */
 #visualizer{background:#fff;border-block:1px solid var(--line)}
 .viz{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.vreset{position:absolute;left:12px;bottom:12px;z-index:3;background:#fff;color:#1d2a24;border:1px solid #0002;border-radius:999px;padding:8px 16px;font:600 14px inherit;cursor:pointer;box-shadow:0 2px 8px #0003}.vreset:hover{background:#f4f1ea}
 .canvasbox{position:relative;border-radius:20px;overflow:hidden;background:#EFE8DC;min-height:320px;display:grid;place-items:center}
 #vizCanvas{display:none;width:100%;height:auto;cursor:crosshair}
 .drop{text-align:center;padding:32px}
@@ -251,6 +252,7 @@ footer .logo{color:var(--paper);font-size:20px;margin-right:auto}
       <div>
         <div class="canvasbox">
           <canvas id="vizCanvas" aria-label="Your room photo. Tap a wall to paint it."></canvas>
+          <button type="button" class="vreset" id="vizReset2" hidden>Reset</button>
           <div class="drop" id="vizDrop">
             <p style="font-weight:600;font-size:20px">Upload a photo of your room</p>
             <label class="btn" style="margin-top:16px;cursor:pointer;position:relative">Choose photo<input type="file" id="vizFile" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
@@ -415,7 +417,7 @@ $('#cards').innerHTML=cards.map(c=>`<article class="card"><div class="art" style
  search.addEventListener('input',listAll);listAll();
  all.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPaint(SWALL.find(s=>s[0]===b.dataset.c))});
  box.addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)setPaint(SW[+b.dataset.i])});
- function loadSrc(src,done,mu){const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));W=cv.width=Math.round(im.width*k);H=cv.height=Math.round(im.height*k);ctx.drawImage(im,0,0,W,H);orig=ctx.getImageData(0,0,W,H);mask=new Uint8Array(W*H);hist=[];roomMask=null;G=edges();if(mu){const mi=new Image();mi.onload=()=>{const c2=document.createElement('canvas');c2.width=W;c2.height=H;const x2=c2.getContext('2d');x2.drawImage(mi,0,0,W,H);const md=x2.getImageData(0,0,W,H).data;const rm=new Uint8Array(W*H);for(let i=0;i<W*H;i++)rm[i]=md[i*4];roomMask=rm};mi.src=mu}cv.style.display='block';$('#vizDrop').style.display='none';msg.textContent='Tap a wall to paint it. Tap more spots to fill the rest.';if(done)done()};im.src=src}
+ function loadSrc(src,done,mu){const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));W=cv.width=Math.round(im.width*k);H=cv.height=Math.round(im.height*k);ctx.drawImage(im,0,0,W,H);orig=ctx.getImageData(0,0,W,H);mask=new Uint8Array(W*H);hist=[];roomMask=null;G=edges();if(mu){const mi=new Image();mi.onload=()=>{const c2=document.createElement('canvas');c2.width=W;c2.height=H;const x2=c2.getContext('2d');x2.drawImage(mi,0,0,W,H);const md=x2.getImageData(0,0,W,H).data;const rm=new Uint8Array(W*H);for(let i=0;i<W*H;i++)rm[i]=md[i*4];roomMask=rm};mi.src=mu}cv.style.display='block';$('#vizDrop').style.display='none';document.getElementById('vizReset2').hidden=false;msg.textContent='Tap a wall to paint it. Tap more spots to fill the rest.';if(done)done()};im.src=src}
  $('#vizFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);loadSrc(u,()=>URL.revokeObjectURL(u))});
  /* sample rooms, drawn as layered pictures so a tap fills the wall cleanly */
  const sv=(g,b)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600"><defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${g[0]}"/><stop offset=".6" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[0]}"/></linearGradient><pattern id="t" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#A9ADB0"/><rect x="1" y="1" width="38" height="18" fill="#FBFBF9"/></pattern></defs><rect width="900" height="600" fill="url(#w)"/>${b}</svg>`);
@@ -445,6 +447,7 @@ $('#cards').innerHTML=cards.map(c=>`<article class="card"><div class="art" style
  function render(){const d=orig.data,out=new ImageData(new Uint8ClampedArray(d),W,H),o=out.data,[pr,pg,pb]=hex(paint[2]);let sum=0,n=0;for(let i=0;i<mask.length;i++)if(mask[i]>127){const j=i*4;sum+=.299*d[j]+.587*d[j+1]+.114*d[j+2];n++}if(n){const m=sum/n;for(let i=0;i<mask.length;i++)if(mask[i]){const j=i*4,a=mask[i]/255,f=Math.max(.35,Math.min(1.5,(.299*d[j]+.587*d[j+1]+.114*d[j+2])/m));o[j]=d[j]+(pr*f-d[j])*a;o[j+1]=d[j+1]+(pg*f-d[j+1])*a;o[j+2]=d[j+2]+(pb*f-d[j+2])*a}}ctx.putImageData(out,0,0)}
  cv.addEventListener('click',e=>{if(!orig)return;const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*W/r.width),y=Math.floor((e.clientY-r.top)*H/r.height);if(x<0||y<0||x>=W||y>=H)return;hist.push(mask.slice());if(hist.length>15)hist.shift();if(roomMask&&roomMask[y*W+x]>127){for(let i=0;i<mask.length;i++)if(roomMask[i]>mask[i])mask[i]=roomMask[i];render();msg.textContent=`Painted in ${paint[1]}. Pick another color to compare.`;return}const d=orig.data,s=(y*W+x)*4,sr=d[s],sg=d[s+1],sb=d[s+2],t=(+tol.value)**2*3,seen=new Uint8Array(W*H),st=new Int32Array(W*H);let sp=0;st[sp++]=y*W+x;seen[y*W+x]=1;if(G[y*W+x]>200)return;mask[y*W+x]=255;const et=4+(+tol.value)*.3,nt=(3+(+tol.value)*0.2)**2*3,go=(p,q)=>{if(seen[q]||G[q]>et)return;const j=p*4,k=q*4,a=d[k]-d[j],b=d[k+1]-d[j+1],c=d[k+2]-d[j+2],e=d[k]-sr,f=d[k+1]-sg,g=d[k+2]-sb;if(a*a+b*b+c*c>nt||e*e+f*f+g*g>t*1.6)return;seen[q]=1;mask[q]=255;st[sp++]=q};while(sp){const p=st[--sp],px=p%W;if(px>0)go(p,p-1);if(px<W-1)go(p,p+1);if(p>=W)go(p,p-W);if(p<W*H-W)go(p,p+W)}holes();render();msg.textContent=`Painted in ${paint[1]}. Missed a spot? Tap it too. Went too far? Hit Undo.`});
  $('#vizUndo').addEventListener('click',()=>{if(!orig||!hist.length)return;mask=hist.pop();render()});
+ $('#vizReset2').addEventListener('click',()=>$('#vizReset').click());
  $('#vizReset').addEventListener('click',()=>{if(!orig)return;mask=new Uint8Array(W*H);hist=[];render();msg.textContent='Tap a wall to paint it.'});
 }
 
