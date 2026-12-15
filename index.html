@@ -113,6 +113,9 @@ nav .links a{text-decoration:none}
 .offerform .osub{grid-column:1/-1;margin:0 0 6px;color:var(--muted)}
 .offerform input{border:1px solid var(--line)!important;height:48px!important}
 .offerform .hfmsg{color:var(--ink)!important}
+.bookabout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:48px}
+.aboutbox h2{font-size:clamp(30px,3.6vw,46px)}
+@media(max-width:860px){.bookabout{grid-template-columns:minmax(0,1fr)}}
 .offer ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
 .offer li{display:flex;gap:12px;align-items:flex-start}
 .offer li svg{flex:none;margin-top:3px}
@@ -313,8 +316,8 @@ footer .logo{color:var(--paper);font-size:20px;margin-right:auto}
       <a class="btn ghost" href="sms:+14438639228">Send a text</a>
     </div>
   </div>
-  <div class="wrap">
-    <form class="book" style="max-width:720px;margin-top:48px">
+  <div class="wrap bookabout">
+    <form class="book" style="margin-top:0">
       <h3 style="font-size:30px">Book your free estimate today</h3>
       <p style="color:var(--muted);margin-top:6px">Tell us where, and we'll call you back to set a time.</p>
       <div class="bgrid">
@@ -327,18 +330,11 @@ footer .logo{color:var(--paper);font-size:20px;margin-right:auto}
       <button class="btn" type="submit" style="margin-top:16px;width:100%">Book my free estimate</button>
       <p class="bookMsg" role="status" style="margin-top:10px;color:var(--muted);font-size:14px">Or call 443-863-9228.</p>
     </form>
-  </div>
-</section>
-
-<section id="about" class="band">
-  <div class="wrap">
-    <div class="intro">
-      <div><p class="eyebrow">About us</p><h2 style="margin-top:12px">Your local Baltimore painters.</h2></div>
-      <div>
-        <p>Paint Pros Plus is a Baltimore painting company run by Victor Popov. We paint interior walls, cabinets and exteriors, and we get Sherwin-Williams paint at our contractor discount, so you get quality paint without the retail markup.</p>
-        <p style="margin-top:14px">Every job starts with a free estimate and ends with a clean, finished room.</p>
-        <p style="margin-top:20px"><a class="btn" href="#contact">Get a free estimate</a> <a class="btn ghost" href="tel:+14438639228" style="margin-left:8px">Call 443-863-9228</a></p>
-      </div>
+    <div id="about" class="aboutbox">
+      <p class="eyebrow">About us</p>
+      <h2 style="margin-top:12px">Your local Baltimore painters.</h2>
+      <p style="margin-top:18px">Paint Pros Plus is a Baltimore painting company run by Victor Popov. We paint interior walls, cabinets and exteriors, and we get Sherwin-Williams paint at our contractor discount, so you get quality paint without the retail markup.</p>
+      <p style="margin-top:14px">Every job starts with a free estimate and ends with a clean, finished room.</p>
     </div>
   </div>
 </section>
