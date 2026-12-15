@@ -108,6 +108,11 @@ nav .links a{text-decoration:none}
 .offer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
 .price{font:800 clamp(96px,16vw,200px)/.85 var(--head);color:var(--accent);letter-spacing:-.04em}
 .price small{font-size:.24em;color:var(--paper);letter-spacing:0;font-weight:600;margin-left:8px}
+.offerform{background:#fff!important;backdrop-filter:none!important;border:0!important;padding:clamp(20px,3vw,32px)!important;border-radius:20px!important;box-shadow:0 20px 50px #0004;gap:10px!important}
+.offerform h3{grid-column:1/-1;font-size:clamp(26px,3vw,34px);color:var(--ink)}
+.offerform .osub{grid-column:1/-1;margin:0 0 6px;color:var(--muted)}
+.offerform input{border:1px solid var(--line)!important;height:48px!important}
+.offerform .hfmsg{color:var(--ink)!important}
 .offer ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
 .offer li{display:flex;gap:12px;align-items:flex-start}
 .offer li svg{flex:none;margin-top:3px}
@@ -265,9 +270,6 @@ footer .logo{color:var(--paper);font-size:20px;margin-right:auto}
       <p class="eyebrow">Current deals</p>
       <div class="price" style="margin-top:16px">$99<small>per coat</small></div>
       <p style="font:800 clamp(24px,3vw,34px)/1.1 var(--head);margin-top:14px">on your first room</p>
-    </div>
-    <div>
-      <h2 style="font-size:clamp(28px,3.6vw,40px)">Current deals</h2>
       <ul>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E2683C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Walls in a 12×12 or smaller room</li>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E2683C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Ceilings and trim priced by size</li>
@@ -276,6 +278,15 @@ footer .logo{color:var(--paper);font-size:20px;margin-right:auto}
       </ul>
       <p class="fine">Paint and materials are billed separately.</p>
     </div>
+    <form class="heroform offerform">
+      <h3>Get your free estimate</h3>
+      <p class="osub">Tell us how to reach you and we'll call to set a time.</p>
+      <input name="name" placeholder="Your name" aria-label="Your name" required autocomplete="name">
+      <input name="phone" type="tel" placeholder="Phone" aria-label="Phone" required autocomplete="tel">
+      <input name="email" type="email" placeholder="Email" aria-label="Email" required autocomplete="email">
+      <button class="btn" type="submit">Get my free estimate</button>
+      <p class="hfmsg" role="status"></p>
+    </form>
   </div>
 </section>
 
@@ -377,7 +388,7 @@ $('#cards').innerHTML=cards.map(c=>`<article class="card"><div class="art" style
  const FORM_ID='xnpvvbpg';
  const mail=async(subject,data)=>{const r=await fetch('https://formspree.io/f/'+FORM_ID,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({_subject:subject},data))});let j={};try{j=await r.json()}catch(_){}if(!r.ok||j.ok===false)throw new Error('failed');return j};
  const FAIL='Sorry, that did not go through. Please call or text 443-863-9228.';
- document.getElementById('heroform').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.hfmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Paint Pros free estimate: '+f.get('name'),{Business:'Paint Pros Plus',Type:'Free estimate request (top of site)',Name:f.get('name'),Phone:f.get('phone'),email:f.get('email')});m.textContent="Thanks! We'll call you soon to set up your free estimate.";e.target.reset()}catch(_){m.textContent=FAIL}b.disabled=false});
+ document.querySelectorAll('.heroform').forEach(hf=>hf.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.hfmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Paint Pros free estimate: '+f.get('name'),{Business:'Paint Pros Plus',Type:'Free estimate request ('+(e.target.classList.contains('offerform')?'pricing section':'top of site')+')',Name:f.get('name'),Phone:f.get('phone'),email:f.get('email')});m.textContent="Thanks! We'll call you soon to set up your free estimate.";e.target.reset()}catch(_){m.textContent=FAIL}b.disabled=false}));
  document.querySelectorAll('form.book').forEach(fm=>fm.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.bookMsg'),b=e.target.querySelector('button[type=submit]');b.disabled=true;m.textContent='Sending...';try{await mail('Paint Pros free estimate: '+f.get('name'),{Business:'Paint Pros Plus',Type:'Free estimate booking',Name:f.get('name'),Phone:f.get('phone'),email:f.get('email'),Address:f.get('addr')||'',Job:f.get('job')||'',Color:paint&&orig?paint[1]+' ('+paint[0]+')':''});m.textContent="Thanks! We'll call you soon to set up your free estimate.";e.target.reset()}catch(_){m.textContent=FAIL}b.disabled=false}));
  $('#samples').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadSrc(ROOMS[+b.dataset.i][1],null,ROOMS[+b.dataset.i][2])});
  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
